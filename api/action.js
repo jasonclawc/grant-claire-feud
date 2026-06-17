@@ -1,6 +1,6 @@
-const { applyAction, publicState } = require("./_state");
+const { applyAction } = require("./_state");
 
-module.exports = function handler(request, response) {
+module.exports = async function handler(request, response) {
   response.setHeader("Cache-Control", "no-store");
 
   if (request.method !== "POST") {
@@ -8,6 +8,5 @@ module.exports = function handler(request, response) {
     return;
   }
 
-  applyAction(request.body || {});
-  response.status(200).json(publicState());
+  response.status(200).json(await applyAction(request.body || {}));
 };

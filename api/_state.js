@@ -1,3 +1,5 @@
+const STATE_URL = "https://jsonblob.com/api/jsonBlob/019ed802-6f7d-71fb-8720-ba272424c956";
+
 const roundPoints = [
   [30, 24, 18, 14, 9, 5],
   [30, 24, 18, 14, 9, 5],
@@ -26,14 +28,27 @@ const initialState = () => ({
   },
 });
 
-const state = globalThis.__grantClaireFeudState || initialState();
-globalThis.__grantClaireFeudState = state;
+async function readState() {
+  const response = await fetch(STATE_URL, { cache: "no-store" });
+  if (!response.ok) {
+    return initialState();
+  }
+  return response.json();
+}
+
+async function writeState(state) {
+  await fetch(STATE_URL, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(state),
+  });
+}
 
 function normalizeRound(index) {
   return (index + roundPoints.length) % roundPoints.length;
 }
 
-function isSpeedRound() {
+function isSpeedRound(state) {
   return Array.isArray(roundPoints[state.roundIndex][0]);
 }
 
@@ -41,8 +56,8 @@ function speedKey(questionIndex, answerIndex) {
   return `${questionIndex}-${answerIndex}`;
 }
 
-function speedTotal() {
-  if (!isSpeedRound()) {
+function speedTotal(state) {
+  if (!isSpeedRound(state)) {
     return 0;
   }
 
@@ -56,15 +71,15 @@ function speedTotal() {
   }, 0);
 }
 
-function roundBank() {
+function roundBank(state) {
   const points = roundPoints[state.roundIndex];
-  if (isSpeedRound()) {
-    return speedTotal();
+  if (isSpeedRound(state)) {
+    return speedTotal(state);
   }
   return state.revealed.reduce((sum, index) => sum + (points[index] || 0), 0);
 }
 
-function publicState() {
+function publicState(state) {
   return {
     roundIndex: state.roundIndex,
     revealed: [...state.revealed],
@@ -75,25 +90,20 @@ function publicState() {
   };
 }
 
-function resetGame() {
-  const fresh = initialState();
-  Object.assign(state, fresh);
-}
-
-function applyAction(action) {
+function applyActionToState(state, action) {
   if (action.type === "resetGame") {
-    resetGame();
+    return initialState();
   }
 
   if (action.type === "revealAnswer") {
     const index = Number(action.index);
-    const answerExists = !isSpeedRound() && Number.isInteger(index) && index >= 0 && index < roundPoints[state.roundIndex].length;
+    const answerExists = !isSpeedRound(state) && Number.isInteger(index) && index >= 0 && index < roundPoints[state.roundIndex].length;
     if (answerExists && !state.revealed.includes(index)) {
       state.revealed.push(index);
     }
   }
 
-  if (action.type === "selectSpeedAnswer" && isSpeedRound()) {
+  if (action.type === "selectSpeedAnswer" && isSpeedRound(state)) {
     const questionIndex = Number(action.questionIndex);
     const answerIndex = Number(action.answerIndex);
     const answerExists =
@@ -106,7 +116,7 @@ function applyAction(action) {
     }
   }
 
-  if (action.type === "revealAll" && !isSpeedRound()) {
+  if (action.type === "revealAll" && !isSpeedRound(state)) {
     state.revealed = roundPoints[state.roundIndex].map((_, index) => index);
     state.assigned = {};
     state.speedSelections = {};
@@ -131,7 +141,7 @@ function applyAction(action) {
   }
 
   if (action.type === "awardBank" && ["teamA", "teamB"].includes(action.team)) {
-    state.scores[action.team] += roundBank();
+    state.scores[action.team] += roundBank(state);
     state.revealed = [];
     state.assigned = {};
     state.speedSelections = {};
@@ -144,9 +154,21 @@ function applyAction(action) {
       state.scores[action.team] = Math.max(0, state.scores[action.team] + amount);
     }
   }
+
+  return state;
+}
+
+async function getPublicState() {
+  return publicState(await readState());
+}
+
+async function applyAction(action) {
+  const state = applyActionToState(await readState(), action);
+  await writeState(state);
+  return publicState(state);
 }
 
 module.exports = {
   applyAction,
-  publicState,
+  getPublicState,
 };
