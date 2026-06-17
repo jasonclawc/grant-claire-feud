@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Grant & Claire Feud</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@700;800;900&family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <section class="mode-select" id="modeSelect">
+      <div class="mode-card">
+        <p class="panel-kicker">Grant & Claire Feud</p>
+        <h1>Enter the Royal Ball</h1>
+        <div class="mode-actions">
+          <a href="./?screen=player">Castle Screen</a>
+          <a href="./?screen=host">Fairy Host</a>
+        </div>
+        <p class="mode-note">Use Castle Screen on the projected computer and Fairy Host on the phone.</p>
+      </div>
+    </section>
+
+    <main class="game-shell">
+      <section class="stage" aria-live="polite">
+        <header class="topbar">
+          <div class="team-score" data-team="teamA">
+            <span contenteditable="true" spellcheck="false" id="teamAName">Team Grant</span>
+            <strong id="teamAScore">0</strong>
+          </div>
+
+          <div class="brand-lockup">
+            <p id="roundLabel">Round 1</p>
+            <h1>Grant & Claire Feud</h1>
+          </div>
+
+          <div class="team-score" data-team="teamB">
+            <span contenteditable="true" spellcheck="false" id="teamBName">Team Claire</span>
+            <strong id="teamBScore">0</strong>
+          </div>
+        </header>
+
+        <div class="question-wrap">
+          <button class="round-arrow" id="prevRound" type="button" aria-label="Previous round">‹</button>
+          <h2 id="questionText">What is Grant's most-used phrase?</h2>
+          <button class="round-arrow" id="nextRound" type="button" aria-label="Next round">›</button>
+        </div>
+
+        <section class="board" id="answerBoard" aria-label="Answer board"></section>
+
+        <div class="round-footer">
+          <div class="bank">
+            <span>Round Bank</span>
+            <strong id="roundBank">0</strong>
+          </div>
+          <div class="strikes" aria-label="Strikes">
+            <span class="strike" id="strike1">X</span>
+            <span class="strike" id="strike2">X</span>
+            <span class="strike" id="strike3">X</span>
+          </div>
+          <div class="bank">
+            <span>Answers</span>
+            <strong id="answerCount">0 / 5</strong>
+          </div>
+        </div>
+      </section>
+
+      <aside class="host-panel" aria-label="Host controls">
+        <div class="panel-section">
+          <p class="panel-kicker">Host Controls</p>
+          <div class="control-grid">
+            <button id="revealNext" type="button">Reveal Next</button>
+            <button id="revealAll" type="button">Reveal All</button>
+            <button id="hideAll" type="button">Hide Board</button>
+            <button id="toggleStrike" type="button">Add Strike</button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <p class="panel-kicker">Award Bank / Steal</p>
+          <div class="control-grid">
+            <button id="awardA" type="button">Team Grant</button>
+            <button id="awardB" type="button">Team Claire</button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <p class="panel-kicker">Score Nudges</p>
+          <div class="score-tools">
+            <button id="minusA" type="button">-</button>
+            <span>Team Grant</span>
+            <button id="plusA" type="button">+</button>
+            <button id="minusB" type="button">-</button>
+            <span>Team Claire</span>
+            <button id="plusB" type="button">+</button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <button class="reset-game" id="resetGame" type="button">Reset Game</button>
+        </div>
+
+        <div class="panel-section answer-key" id="answerKey" hidden>
+          <p class="panel-kicker">Host Answer Key</p>
+          <ol id="answerKeyList"></ol>
+        </div>
+
+        <div class="panel-section round-list" id="roundList" aria-label="Round picker"></div>
+
+        <div class="panel-section drink-rule">
+          <p class="panel-kicker">Host Flow</p>
+          <p>Reveal correct guesses to build the bank. After 3 strikes, the other team gets one steal guess. If they hit one, reveal it and award them the bank. If they miss, award the bank to the original team.</p>
+        </div>
+      </aside>
+    </main>
+
+    <div class="strike-overlay" id="strikeOverlay" aria-hidden="true">X</div>
+    <div class="celebration-overlay" id="celebrationOverlay" aria-hidden="true">
+      <div>
+        <p>Speed Round Complete</p>
+        <h2>Royal Victory!</h2>
+        <strong>100+ Points</strong>
+      </div>
+    </div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
