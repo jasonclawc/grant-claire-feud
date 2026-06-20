@@ -1,4 +1,6 @@
-const STATE_URL = "https://jsonblob.com/api/jsonBlob/019ed802-6f7d-71fb-8720-ba272424c956";
+const STATE_URL =
+  process.env.GAME_STATE_URL ||
+  "https://mantledb.sh/v2/grant-claire-feud-bb2af47e-e678-4413-9e16-230066977003/live-state";
 
 const roundPoints = [
   [30, 24, 18, 14, 9, 5],
@@ -29,19 +31,28 @@ const initialState = () => ({
 });
 
 async function readState() {
-  const response = await fetch(STATE_URL, { cache: "no-store" });
-  if (!response.ok) {
+  const response = await fetch(`${STATE_URL}?fresh=${Date.now()}`, {
+    cache: "no-store",
+    headers: { "Cache-Control": "no-cache" },
+  });
+  if (response.status === 404) {
     return initialState();
+  }
+  if (!response.ok) {
+    throw new Error(`Game state read failed with ${response.status}`);
   }
   return response.json();
 }
 
 async function writeState(state) {
-  await fetch(STATE_URL, {
-    method: "PUT",
+  const response = await fetch(STATE_URL, {
+    method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(state),
   });
+  if (!response.ok) {
+    throw new Error(`Game state write failed with ${response.status}`);
+  }
 }
 
 function normalizeRound(index) {

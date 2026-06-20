@@ -8,5 +8,10 @@ module.exports = async function handler(request, response) {
     return;
   }
 
-  response.status(200).json(await applyAction(request.body || {}));
+  try {
+    response.status(200).json(await applyAction(request.body || {}));
+  } catch (error) {
+    console.error(error);
+    response.status(503).json({ error: "The game could not sync. Please try again." });
+  }
 };
